@@ -1,0 +1,407 @@
+<!-- EU Sustainability Regulation Timeline — interactive component for Storyline360 -->
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Antonio:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap');
+
+  :root{
+    --ink:#14352B;
+    --teal:#3C948E;
+    --deep:#173A2E;
+    --green:#2e9b4f;
+    --orange:#ec6726;
+    --band:rgba(60,148,142,.10);
+    --grid:#e3e8e6;
+    --grid-strong:#c6cfcc;
+  }
+
+  *{box-sizing:border-box}
+
+  #tl-wrap{
+    width:850px;
+    height:300px;
+    font-family:'Montserrat',sans-serif;
+    color:var(--ink);
+    background:#fff;
+    position:relative;
+    overflow:hidden;
+    user-select:none;
+  }
+
+  /* ---------- header row ---------- */
+  #tl-head{
+    display:flex;
+    height:34px;
+    border-bottom:2px solid var(--ink);
+  }
+  #tl-head .reg-col{
+    width:188px;
+    flex:0 0 188px;
+    display:flex;
+    align-items:center;
+    padding-left:8px;
+    font-family:'Antonio',sans-serif;
+    font-weight:600;
+    text-transform:uppercase;
+    font-size:11px;
+    letter-spacing:.5px;
+    color:var(--ink);
+  }
+  #tl-head .years{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+  }
+  #tl-head .year-row{
+    display:flex;
+    height:17px;
+  }
+  #tl-head .year-cell{
+    flex:1;
+    text-align:center;
+    font-family:'Antonio',sans-serif;
+    font-weight:600;
+    font-size:10px;
+    letter-spacing:.5px;
+    border-left:1px solid var(--grid-strong);
+    line-height:17px;
+    color:var(--ink);
+  }
+  #tl-head .q-row{display:flex;height:15px}
+  #tl-head .q-cell{
+    flex:1;
+    text-align:center;
+    font-size:8px;
+    font-weight:600;
+    color:#6a7873;
+    border-left:1px solid var(--grid);
+    line-height:15px;
+  }
+  #tl-head .q-cell.year-start{border-left:1px solid var(--grid-strong)}
+
+  /* ---------- body / rows ---------- */
+  #tl-body{
+    position:relative;
+    height:calc(300px - 34px);
+    display:flex;
+    flex-direction:column;
+  }
+  .tl-row{
+    display:flex;
+    flex:1 1 0;
+    min-height:0;
+    border-bottom:1px solid var(--grid);
+    position:relative;
+  }
+  .tl-row:last-child{border-bottom:none}
+
+  .reg-label{
+    width:188px;
+    flex:0 0 188px;
+    display:flex;
+    align-items:center;
+    padding:0 6px 0 8px;
+    cursor:pointer;
+    border-right:1px solid var(--grid-strong);
+    transition:background .15s;
+  }
+  .reg-label:hover,.reg-label:focus-visible{background:var(--band);outline:none}
+  .reg-label .abbr{
+    font-weight:700;
+    font-size:9.5px;
+    color:var(--teal);
+    text-decoration:underline;
+    text-underline-offset:2px;
+    white-space:nowrap;
+  }
+  .reg-label .full{
+    font-weight:500;
+    font-size:9px;
+    color:var(--ink);
+    margin-left:3px;
+    line-height:1.05;
+  }
+
+  .lane{
+    flex:1;
+    position:relative;
+  }
+  /* quarter gridlines inside lanes */
+  .lane .gl{
+    position:absolute;top:0;bottom:0;width:1px;background:var(--grid);
+  }
+  .lane .gl.year{background:var(--grid-strong)}
+
+  /* highlighted bands behind some rows */
+  .band{position:absolute;top:0;bottom:0;background:var(--band);pointer-events:none}
+
+  /* bubbles */
+  .bub{
+    position:absolute;
+    top:50%;
+    width:13px;height:13px;
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    cursor:pointer;
+    z-index:3;
+    border:2px solid #fff;
+    transition:transform .12s;
+  }
+  .bub.green{background:var(--green)}
+  .bub.orange{background:var(--orange)}
+  .bub:hover,.bub:focus-visible{transform:translate(-50%,-50%) scale(1.35);outline:none;z-index:6}
+
+  /* dashed arrow (ESPR delegated acts) */
+  .arrow{
+    position:absolute;top:50%;height:1px;background:repeating-linear-gradient(90deg,var(--ink) 0 5px,transparent 5px 9px);
+    transform:translateY(-50%);z-index:2;
+  }
+  .arrow::before,.arrow::after{
+    content:'';position:absolute;top:50%;width:0;height:0;
+    border-top:3px solid transparent;border-bottom:3px solid transparent;
+  }
+  .arrow::before{left:-1px;transform:translateY(-50%);border-right:5px solid var(--ink)}
+  .arrow::after{right:-1px;transform:translateY(-50%);border-left:5px solid var(--ink)}
+  .arrow-label{
+    position:absolute;top:50%;transform:translateY(-50%);
+    font-size:7px;line-height:1.1;color:var(--ink);font-weight:500;z-index:3;
+    background:#fff;padding:1px 2px;text-align:center;
+  }
+
+  /* ---------- bubble tooltip ---------- */
+  #tl-tip{
+    position:absolute;z-index:30;max-width:160px;
+    background:var(--deep);color:#fff;
+    padding:6px 8px;border-radius:5px;
+    font-size:8.5px;line-height:1.3;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+    pointer-events:none;opacity:0;transition:opacity .12s;
+  }
+  #tl-tip.on{opacity:1}
+  #tl-tip .date{font-weight:700;color:#8fd6cf;display:block;margin-bottom:1px}
+
+  /* ---------- regulation pop-up ---------- */
+  #tl-modal{
+    position:absolute;inset:0;z-index:40;
+    background:rgba(20,53,43,.55);
+    display:none;align-items:center;justify-content:center;
+  }
+  #tl-modal.on{display:flex}
+  #tl-card{
+    width:430px;max-width:92%;
+    background:#fff;border-top:5px solid var(--teal);
+    border-radius:6px;padding:16px 18px 18px;
+    box-shadow:0 12px 40px rgba(0,0,0,.3);
+    position:relative;
+  }
+  #tl-card .ttl{
+    font-family:'Antonio',sans-serif;font-weight:700;text-transform:uppercase;
+    font-size:16px;letter-spacing:.5px;color:var(--deep);margin:0 24px 2px 0;line-height:1.05;
+  }
+  #tl-card .sub{
+    font-size:11px;font-weight:600;color:var(--teal);margin-bottom:9px;
+  }
+  #tl-card .desc{font-size:11.5px;line-height:1.5;color:var(--ink);margin:0}
+  #tl-close{
+    position:absolute;top:10px;right:10px;width:22px;height:22px;border:none;
+    background:var(--band);color:var(--deep);border-radius:50%;cursor:pointer;
+    font-size:14px;line-height:1;font-family:'Montserrat',sans-serif;
+  }
+  #tl-close:hover{background:var(--teal);color:#fff}
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
+</style>
+
+<div id="tl-wrap">
+  <!-- header -->
+  <div id="tl-head">
+    <div class="reg-col">Regulation</div>
+    <div class="years">
+      <div class="year-row" id="yr-row"></div>
+      <div class="q-row" id="q-row"></div>
+    </div>
+  </div>
+  <div id="tl-body"></div>
+
+  <div id="tl-tip"></div>
+
+  <div id="tl-modal">
+    <div id="tl-card">
+      <button id="tl-close" aria-label="Close">&times;</button>
+      <h3 class="ttl" id="card-ttl"></h3>
+      <div class="sub" id="card-sub"></div>
+      <p class="desc" id="card-desc"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Timeline spans 2026 Q1 .. 2029 Q4 = 16 quarters
+  var years=[2026,2027,2028,2029];
+  var Q=16; // total quarters
+
+  // map a date (year, monthIndex 0-11) to a fractional quarter position 0..16
+  function pos(year,month){
+    var yi=years.indexOf(year);
+    var qf=(month)/12*4;          // fractional quarter within the year (0..4)
+    return yi*4+qf;
+  }
+  function pct(qpos){return (qpos/Q*100);}
+
+  var data=[
+    {abbr:'CBAM', full:': Carbon Border Adjustment Mechanism',
+     desc:'Implements a carbon border tax on imports of selected carbon-intensive goods to encourage carbon emission reductions.',
+     bands:[],
+     bubbles:[{y:2026,m:0,c:'green',date:'Jan 26',text:'Financial obligations introduced'}]},
+
+    {abbr:'PPWR', full:': Packaging and Packaging Waste Regulation',
+     desc:'Revises existing EU Directive on packaging and packaging waste, with targets for making packaging more recyclable and compostable.',
+     bands:[],
+     bubbles:[
+       {y:2026,m:7,c:'green',date:'Aug 26',text:'PPWR introduced'},
+       {y:2028,m:1,c:'green',date:'Feb 28',text:'Compostable packaging & labelling'},
+       {y:2028,m:7,c:'green',date:'Aug 28',text:'Reusability labelling'}
+     ]},
+
+    {abbr:'ECGT', full:': Empowering Consumers for a Green Transition',
+     desc:'Amends existing legislation to regulate misleading environmental claims and promote durability and reparability guarantees.',
+     bands:[],
+     bubbles:[{y:2026,m:8,c:'green',date:'Sep 26',text:'ECGT introduced'}]},
+
+    {abbr:'EUDR', full:': European Deforestation Free Regulation',
+     desc:'Aims to prevent the import and export of commodities produced on land deforested after 2020 (cattle, palm oil, soy, cocoa, coffee, natural rubber, wood and products made from these).',
+     bands:[],
+     bubbles:[
+       {y:2026,m:11,c:'green',date:'Dec 26',text:'EUDR introduced for large & med operators*'},
+       {y:2027,m:5,c:'green',date:'Jun 27',text:'EUDR introduced for small operators*'}
+     ]},
+
+    {abbr:'ESPR', full:': Eco-Design for Sustainable Products Regulation',
+     desc:'Increases the sustainability of products through minimum standards for durability, reliability, reusability, reparability, and environmental impact.',
+     bands:[],
+     bubbles:[{y:2026,m:6,c:'green',date:'Jul 26',text:'Digital registry to store DPP data'}],
+     arrow:{from:[2026,6],to:[2029,11],label:'Delegated acts to be developed for specific product groups',labelAt:[2028,0]}},
+
+    {abbr:'CSRD', full:': Corporate Sustainability Reporting Directive',
+     desc:'Introduces detailed reporting requirements for sustainability issues for large companies, such as emissions reporting and plans to reduce emissions over time.',
+     bands:[],
+     bubbles:[
+       {y:2027,m:0,c:'green',date:'Jan 27',text:'Member state deadline'},
+       {y:2028,m:0,c:'green',date:'Jan 27',text:'Implementation'}
+     ]},
+
+    {abbr:'CSDDD', full:': Corporate Sustainability Due Diligence Directive',
+     desc:'Requires companies to identify, prevent, and mitigate adverse human rights and environmental impacts of their operations.',
+     bands:[],
+     bubbles:[
+       {y:2027,m:6,c:'green',date:'Jul 27',text:'Member state deadline'},
+       {y:2029,m:6,c:'green',date:'Jul 29',text:'Implementation'}
+     ]},
+
+    {abbr:'Forced Labour Regulation', full:'',
+     desc:'Introduces a ban on products made with forced labour. Applies to all products, whether imported or produced within the EU.',
+     bands:[],
+     bubbles:[
+       {y:2026,m:5,c:'green',date:'Jun 26',text:'Publication of database and guidelines'},
+       {y:2027,m:11,c:'green',date:'Dec 27',text:'Regulation introduced'}
+     ]}
+  ];
+
+  // ---- build header ----
+  var yr=document.getElementById('yr-row');
+  var qr=document.getElementById('q-row');
+  years.forEach(function(y){
+    var yc=document.createElement('div');yc.className='year-cell';yc.textContent=y;yr.appendChild(yc);
+    ['Q1','Q2','Q3','Q4'].forEach(function(q,i){
+      var qc=document.createElement('div');qc.className='q-cell'+(i===0?' year-start':'');qc.textContent=q;qr.appendChild(qc);
+    });
+  });
+
+  // ---- build rows ----
+  var body=document.getElementById('tl-body');
+  var tip=document.getElementById('tl-tip'),wrap=document.getElementById('tl-wrap');
+
+  data.forEach(function(d){
+    var row=document.createElement('div');row.className='tl-row';
+
+    var label=document.createElement('div');label.className='reg-label';
+    label.tabIndex=0;label.setAttribute('role','button');
+    label.innerHTML='<span><span class="abbr">'+d.abbr+'</span>'+(d.full?'<span class="full">'+d.full+'</span>':'')+'</span>';
+    label.addEventListener('click',function(){openModal(d)});
+    label.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openModal(d)}});
+    row.appendChild(label);
+
+    var lane=document.createElement('div');lane.className='lane';
+
+    // bands
+    d.bands.forEach(function(b){
+      var s=pos(b[0],b[1]),e=pos(b[2],b[3]);
+      var el=document.createElement('div');el.className='band';
+      el.style.left=pct(s)+'%';el.style.width=pct(e-s)+'%';
+      lane.appendChild(el);
+    });
+
+    // gridlines
+    for(var i=0;i<=Q;i++){
+      var gl=document.createElement('div');gl.className='gl'+(i%4===0?' year':'');
+      gl.style.left=pct(i)+'%';lane.appendChild(gl);
+    }
+
+    // arrow
+    if(d.arrow){
+      var s=pos(d.arrow.from[0],d.arrow.from[1]),e=pos(d.arrow.to[0],d.arrow.to[1]);
+      var ar=document.createElement('div');ar.className='arrow';
+      ar.style.left=pct(s)+'%';ar.style.width=pct(e-s)+'%';
+      lane.appendChild(ar);
+      var al=document.createElement('div');al.className='arrow-label';
+      al.style.left=pct(pos(d.arrow.labelAt[0],d.arrow.labelAt[1]))+'%';
+      al.textContent=d.arrow.label;
+      lane.appendChild(al);
+    }
+
+    // bubbles
+    d.bubbles.forEach(function(b){
+      var bb=document.createElement('div');bb.className='bub '+b.c;
+      bb.style.left=pct(pos(b.y,b.m))+'%';
+      bb.tabIndex=0;
+      bb.setAttribute('aria-label',b.date+': '+b.text);
+      var show=function(){
+        tip.innerHTML='<span class="date">'+b.date+'</span>'+b.text;
+        tip.classList.add('on');
+        var wr=wrap.getBoundingClientRect();
+        var br=bb.getBoundingClientRect();
+        var x=br.left-wr.left+br.width/2;
+        var y=br.top-wr.top;
+        tip.style.left='0px';tip.style.top='0px';
+        var tw=tip.offsetWidth, th=tip.offsetHeight;
+        var lft=x-tw/2; if(lft<2)lft=2; if(lft+tw>848)lft=848-tw;
+        var top=y-th-6; if(top<2)top=y+br.height+6;
+        tip.style.left=lft+'px';tip.style.top=top+'px';
+      };
+      var hide=function(){tip.classList.remove('on')};
+      bb.addEventListener('mouseenter',show);
+      bb.addEventListener('mouseleave',hide);
+      bb.addEventListener('focus',show);
+      bb.addEventListener('blur',hide);
+      lane.appendChild(bb);
+    });
+
+    row.appendChild(lane);
+    body.appendChild(row);
+  });
+
+  // ---- modal ----
+  var modal=document.getElementById('tl-modal');
+  function openModal(d){
+    document.getElementById('card-ttl').textContent=d.abbr;
+    document.getElementById('card-sub').textContent=d.full?d.full.replace(/^:\s*/,''):'';
+    document.getElementById('card-desc').textContent=d.desc;
+    modal.classList.add('on');
+  }
+  function closeModal(){modal.classList.remove('on')}
+  document.getElementById('tl-close').addEventListener('click',closeModal);
+  modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+})();
+</script>
